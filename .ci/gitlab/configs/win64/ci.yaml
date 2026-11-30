@@ -19,6 +19,13 @@ ci:
       # UO runners mount intermediate ci public key (verification), AWS runners mount public/private (signing/verification)
       - If (Test-Path -path C:\\key\intermediate_ci_signing_key.gpg) { spack.ps1 gpg trust -y C:\\key\intermediate_ci_signing_key.gpg }
       - If (Test-Path -path C:\\key\spack_public_key.gpg) { spack.ps1 gpg trust -y C:\\key\spack_public_key.gpg }
+      # Change the keyring home for the build to only contain the public keys
+      # This is done before loading anything from the package repo
+      - - spack.ps1 gpg export public-keys
+        - $gpgHome = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) (New-Guid).ToString("N"))
+        - $env:SPACK_GNUPGHOME = $gpgHome.FullName
+        - spack.ps1 gpg trust -y public-keys
+        - Remove-Item public-keys
 
       script::
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
