@@ -5,13 +5,12 @@ held in the parent environment.
 """
 
 import hashlib
+import logging
 import os
 import re
 import subprocess
 import sys
 import urllib.request
-import logging
-
 from typing import Dict
 
 import spack.util.gpg as gpg_util
@@ -80,10 +79,12 @@ class OIDCSetupScript:
         self.script = info[0]
         self.verify(self.script)
 
-    def run(self, *args) -> Dict[str,str]:
+    def run(self, *args) -> Dict[str, str]:
         if not self.script:
             self.fetch()
-        proc = subprocess.run([sys.executable, self.script, *args], capture_output=True, check=True)
+        proc = subprocess.run(
+            [sys.executable, self.script, *args], capture_output=True, check=True
+        )
         return parse_oidc_credentials(proc.stdout.decode())
 
 

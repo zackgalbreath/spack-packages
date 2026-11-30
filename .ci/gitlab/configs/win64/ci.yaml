@@ -26,9 +26,10 @@ ci:
       # Change the keyring home for the build to only contain the public keys
       # This is done before loading anything from the package repo
       - - spack.ps1 gpg export public-keys
-        - $gpgHome = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) (New-Guid).ToString("N"))
-        - $env:SPACK_GNUPGHOME = $gpgHome.FullName
-        - If (Test-Path public-keys ) { spack.ps1 gpg trust -y public-keys; if ($LASTEXITCODE) { exit $LASTEXITCODE }; Remove-Item public-keys}
+        - $gpgHome = (New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) (New-Guid).ToString("N"))).FullName
+        - $env:SPACK_GNUPGHOME = $gpgHome
+        - If (Test-Path public-keys ) { spack.ps1 gpg trust -y public-keys }
+        - Remove-Item -Path public-keys -Force -ErrorAction SilentlyContinue
       # Drop variables related to CI secrets before running spack commands
       - - $env:SPACK_REQUIRE_SIGNING = $null
         - $env:GITLAB_OIDC_TOKEN = $null
