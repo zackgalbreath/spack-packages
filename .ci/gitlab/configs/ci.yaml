@@ -20,7 +20,10 @@ ci:
       # This is done before loading anything from the package repo
       - - spack gpg export public-keys
         - export SPACK_GNUPGHOME=$(mktemp -d)
-        - spack gpg trust -y public-keys
+        - [[ -r public-keys ]] && spack gpg trust -y public-keys && rm -f public-keys
+      # Drop variables related to CI secrets before running spack commands
+      - - unset GITLAB_OIDC_TOKEN
+        - unset SPACK_REQUIRE_SIGNING
       - - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
         - spack repo list
         - spack compiler list
@@ -38,6 +41,7 @@ ci:
         - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
       # Push the binaries
       - - spack python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/upload_binaries.py
+      - - unset GITLAB_OIDC_TOKEN
       # Aggregate timer artifacts
       - - time spack python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/aggregate_package_logs.spack.py
           --prefix /home/software/spack:${CI_PROJECT_DIR}/opt/spack
@@ -51,6 +55,13 @@ ci:
         KUBERNETES_CPU_REQUEST: "4000m"
         KUBERNETES_MEMORY_REQUEST: "16G"
         CI_GPG_KEY_ROOT: /mnt/key
+        # Don't fetch credentials in the pre_build_script
+        SPACK_CI_DEFER_CREDENTIALS: "1"
+        # Fail if the after script push fails
+        AFTER_SCRIPT_IGNORE_ERRORS: "false"
+        # Add additional time for after script to push.
+        # TODO: Revisit this timeout with data.
+        RUNNER_AFTER_SCRIPT_TIMEOUT: "30m"
         # SPACK_VERBOSE_SCRIPT: "1"
       id_tokens:
         GITLAB_OIDC_TOKEN:

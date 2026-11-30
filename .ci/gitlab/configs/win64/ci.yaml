@@ -2,6 +2,10 @@ ci:
   pipeline-gen:
   - build-job:
       after_script::
+      - . ${SPACK_CI_SPACK_ROOT}\share\spack\setup-env.ps1
+      - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
+      - spack.ps1 python ${SPACK_CI_PACKAGES_ROOT}/.ci/gitlab/scripts/common/upload_binaries.py
+      - $env:GITLAB_OIDC_TOKEN = $null
       - Write-Output "Done"
 
       before_script::
@@ -24,8 +28,10 @@ ci:
       - - spack.ps1 gpg export public-keys
         - $gpgHome = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) (New-Guid).ToString("N"))
         - $env:SPACK_GNUPGHOME = $gpgHome.FullName
-        - spack.ps1 gpg trust -y public-keys
-        - Remove-Item public-keys
+        - If (Test-Path public-keys ) { spack.ps1 gpg trust -y public-keys; if ($LASTEXITCODE) { exit $LASTEXITCODE }; Remove-Item public-keys}
+      # Drop variables related to CI secrets before running spack commands
+      - - $env:SPACK_REQUIRE_SIGNING = $null
+        - $env:GITLAB_OIDC_TOKEN = $null
 
       script::
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
