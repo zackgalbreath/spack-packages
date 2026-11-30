@@ -18,9 +18,9 @@ ci:
         - k=$CI_GPG_KEY_ROOT/spack_public_key.gpg; [[ -r $k ]] && spack gpg trust -y $k
       # Change the keyring home for the build to only contain the public keys
       # This is done before loading anything from the package repo
-      - - spack gpg export public-keys
+      - - spack gpg export public_keys
         - export SPACK_GNUPGHOME=$(mktemp -d)
-        - [[ -r public-keys ]] && spack gpg trust -y public-keys && rm -f public-keys
+        - k=public_keys; [[ -r $k ]] && spack gpg trust -y public_keys && rm -f public_keys
       # Drop variables related to CI secrets before running spack commands
       - - unset GITLAB_OIDC_TOKEN
         - unset SPACK_REQUIRE_SIGNING
