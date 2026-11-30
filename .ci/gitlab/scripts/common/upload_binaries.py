@@ -9,7 +9,6 @@ import os
 import subprocess
 import sys
 import urllib.request
-from typing import Dict
 
 import spack.util.gpg as gpg_util
 from spack.main import SpackCommand
@@ -25,7 +24,7 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def oidc_setup() -> Dict[str, str]:
+def oidc_setup() -> None:
     """Get the credentials from OIDC provider."""
 
     # Download the pre_build script (aptly named for running after the build)
@@ -49,7 +48,11 @@ def oidc_setup() -> Dict[str, str]:
 
     proc = subprocess.run([sys.executable, script], capture_output=True, check=True)
 
-    for envvar in proc.stdout:
+    for envvar in proc.stdout.decode().split("\n"):
+        envvar = envvar.strip()
+        if not envvar:
+            continue
+
         if envvar.startswith("#"):
             continue
 
@@ -57,8 +60,9 @@ def oidc_setup() -> Dict[str, str]:
         if not value:
             continue
 
+        value = value.strip('"').strip("'")
         # Set the value to the unquoted string
-        os.environ[name] = value.strip('"').strip("'")
+        os.environ[name] = value
 
 
 if __name__ == "__main__":
