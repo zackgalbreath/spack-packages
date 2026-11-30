@@ -32,6 +32,8 @@ ci:
       # Drop variables related to CI secrets before running spack commands
       - - $env:SPACK_REQUIRE_SIGNING = $null
         - $env:GITLAB_OIDC_TOKEN = $null
+        - $env:AWS_ACCESS_KEY_ID = $null
+        - $env:AWS_SECRET_ACCESS_KEY = $null
 
       script::
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}

@@ -24,6 +24,8 @@ ci:
       # Drop variables related to CI secrets before running spack commands
       - - unset GITLAB_OIDC_TOKEN
         - unset SPACK_REQUIRE_SIGNING
+        - unset AWS_ACCESS_KEY_ID
+        - unset AWS_SECRET_ACCESS_KEY
       - - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
         - spack repo list
         - spack compiler list
