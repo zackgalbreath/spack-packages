@@ -34,6 +34,14 @@ ci:
         - $env:GITLAB_OIDC_TOKEN = $null
         - $env:AWS_ACCESS_KEY_ID = $null
         - $env:AWS_SECRET_ACCESS_KEY = $null
+        - $env:AWS_SESSION_TOKEN = $null
+        # GitLab's job token, also in CI_REPOSITORY_URL; after_script gets them back
+        - $env:CI_JOB_TOKEN = $null
+        - $env:CI_REPOSITORY_URL = $null
+        - $env:CI_REGISTRY_PASSWORD = $null
+        - $env:CI_DEPENDENCY_PROXY_PASSWORD = $null
+        # older runners ignore FF_GIT_URLS_WITHOUT_TOKENS and leave the token in origin's URL
+        - git -C "${env:CI_PROJECT_DIR}" remote set-url origin "${env:CI_SERVER_URL}/${env:CI_PROJECT_PATH}.git"; $global:LASTEXITCODE = 0
 
       script::
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}

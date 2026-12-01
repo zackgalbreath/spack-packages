@@ -89,6 +89,12 @@ default:
       when: always
       variables:
         NOOP_JOB: 1
+    - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages" && $SPACK_CI_STACK_NAME =~ /^leakcheck-/
+      # leak-check must build on every PR pipeline
+      when: on_success
+      variables:
+        <<: *common_pr_vars
+        SPACK_PRUNE_UNTOUCHED: "False"
     - if: $CI_COMMIT_REF_NAME =~ /^pr[\d]+_.*$/ && $CI_PROJECT_NAME == "spack-packages"
       # Pipelines on PR branches rebuild only what's missing, and do extra pruning
       when: on_success
@@ -933,6 +939,8 @@ bootstrap-aarch64-darwin-build:
 .leakcheck-darwin:
   variables:
     SPACK_CI_STACK_NAME: leakcheck-darwin
+    # Rebuild every time; a cached binary would skip the check
+    SPACK_PRUNE_UP_TO_DATE: "False"
 
 leakcheck-darwin-generate:
   tags: [ "macos-tahoe", "apple-clang-17", "aarch64-macos" ]
@@ -955,6 +963,8 @@ leakcheck-darwin-build:
 .leakcheck-linux:
   variables:
     SPACK_CI_STACK_NAME: leakcheck-linux
+    # Rebuild every time; a cached binary would skip the check
+    SPACK_PRUNE_UP_TO_DATE: "False"
 
 leakcheck-linux-generate:
   extends: [.leakcheck-linux, .generate-x86_64]
@@ -976,6 +986,8 @@ leakcheck-linux-build:
 .leakcheck-win64:
   variables:
     SPACK_CI_STACK_NAME: leakcheck-win64
+    # Rebuild every time; a cached binary would skip the check
+    SPACK_PRUNE_UP_TO_DATE: "False"
 
 leakcheck-win64-generate:
   extends: [.leakcheck-win64, .generate-win64]

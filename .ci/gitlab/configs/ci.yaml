@@ -26,6 +26,13 @@ ci:
         - unset SPACK_REQUIRE_SIGNING
         - unset AWS_ACCESS_KEY_ID
         - unset AWS_SECRET_ACCESS_KEY
+        - unset AWS_SESSION_TOKEN
+        # GitLab's job token, also in CI_REPOSITORY_URL; after_script gets them back
+        - unset CI_JOB_TOKEN CI_REPOSITORY_URL CI_REGISTRY_PASSWORD CI_DEPENDENCY_PROXY_PASSWORD
+        # older runners ignore FF_GIT_URLS_WITHOUT_TOKENS and leave the token in origin's URL
+        - git -C "$CI_PROJECT_DIR" remote set-url origin "${CI_SERVER_URL}/${CI_PROJECT_PATH}.git" || true
+        # ssh-agent socket on macOS shell runners
+        - unset SSH_AUTH_SOCK SSH_AGENT_PID
       - - spack env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
         - spack repo list
         - spack compiler list
@@ -57,6 +64,10 @@ ci:
         KUBERNETES_CPU_REQUEST: "4000m"
         KUBERNETES_MEMORY_REQUEST: "16G"
         CI_GPG_KEY_ROOT: /mnt/key
+        # for leak-check; spack's build env unsets *_ROOT variables
+        SPACK_CI_GPG_KEY_DIR: ${CI_GPG_KEY_ROOT}
+        # Keep the job token out of the clone's git config
+        FF_GIT_URLS_WITHOUT_TOKENS: "true"
         # Don't fetch credentials in the pre_build_script
         SPACK_CI_DEFER_CREDENTIALS: "1"
         # Fail if the after script push fails
