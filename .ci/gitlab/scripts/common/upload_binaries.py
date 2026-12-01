@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 import urllib.request
-from typing import Dict
+from typing import Dict, Optional
 
 import spack.util.gpg as gpg_util
 from spack.main import SpackCommand
@@ -67,23 +67,20 @@ class OIDCSetupScript:
         actual_sha256 = sha256_file(script_file)
         logging.debug(f"    Expected: {self.sha256}")
         logging.debug(f"    Acutal: {actual_sha256}")
-        assert actual_sha256 == self.sha256, "Bad sha256 for OIDC setup script."
+        if actual_sha256 != self.sha256:
+            raise Exception("Bad sha256 for OIDC setup script.")
 
-    def fetch(self) -> str:
+    def fetch(self) -> None:
         """Fetch the OIDC setup script."""
         logging.info(f"Fetching OIDC Setup Script from {self.project}@{self.commit}")
-        info = urllib.request.urlretrieve(self.url)
-        if not info:
-            raise Exception("Failed to download OIDC setup script.")
-
-        self.script = info[0]
+        self.script, _ = urllib.request.urlretrieve(self.url)
         self.verify(self.script)
 
     def run(self, *args) -> Dict[str, str]:
         if not self.script:
             self.fetch()
         proc = subprocess.run(
-            [sys.executable, self.script, *args], capture_output=True, check=True
+            [sys.executable, self.script, *args], stdout=subprocess.PIPE, check=True
         )
         return parse_oidc_credentials(proc.stdout.decode())
 
@@ -93,7 +90,8 @@ def oidc_setup() -> None:
     script = OIDCSetupScript()
     oidc_credentials = script.run("--no-defer")
 
-    assert "AWS_ACCESS_KEY_ID" in oidc_credentials, "Missing AWS access keys required for upload."
+    if "AWS_ACCESS_KEY_ID" not in oidc_credentials:
+        raise Exception("Missing AWS access keys required for upload.")
     os.environ.update(oidc_credentials)
 
     logging.info("OIDC Credentials configured")
@@ -106,20 +104,21 @@ def signing_flag() -> str:
         return "--signed"
     else:
         require_signing = os.environ.get("SPACK_REQUIRE_SIGNING", "").lower() == "true"
-        assert not require_signing, "Signing is required but no signing keys were found."
+        if require_signing:
+            raise Exception("Signing is required but no signing keys were found.")
 
         logging.info("Binary signing disabled.")
         return "--unsigned"
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
     # Only attempt to push if the build job succeeded
     status = os.environ.get("CI_JOB_STATUS")
     if status != "success":
         logging.info(f"Job status is {status}, not pushing")
         sys.exit(0)
-
-    logging.basicConfig(level=logging.INFO)
 
     # Determine whether to push signed or unsigned
     signing = signing_flag()

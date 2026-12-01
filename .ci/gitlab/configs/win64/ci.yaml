@@ -27,7 +27,7 @@ ci:
       # This is done before loading anything from the package repo
       - - spack.ps1 gpg export public_keys
         - $env:SPACK_GNUPGHOME = (New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) (New-Guid).ToString("N"))).FullName
-        - If (Test-Path public_keys ) { spack.ps1 gpg trust -y public_keys }
+        - If (Test-Path public_keys ) { spack.ps1 gpg trust -y public_keys; If ($LASTEXITCODE) { exit $LASTEXITCODE } }
         - (Remove-Item -Path public_keys -Force -ErrorAction SilentlyContinue)
       # Drop variables related to CI secrets before running spack commands
       - - $env:SPACK_REQUIRE_SIGNING = $null
@@ -39,7 +39,7 @@ ci:
       - spack.ps1 env activate --without-view ${SPACK_CONCRETE_ENV_DIR}
       - spack.ps1 config add "config:install_tree:projections:${SPACK_JOB_SPEC_PKG_NAME}/${SPACK_JOB_SPEC_DAG_HASH}:'morepadding/{hash}'"
       - mkdir ${SPACK_ARTIFACTS_ROOT}/user_data
-      - spack.ps1 --backtrace ci rebuild | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt" 2>&1 | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt"
+      - spack.ps1 --backtrace ci rebuild --no-push | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_out.txt" 2>&1 | Tee-Object -FilePath "${env:SPACK_ARTIFACTS_ROOT}/user_data/pipeline_err.txt"
       image: {
         name: "ghcr.io/johnwparent/windows-server21h2:sha-1c12b61",
         entrypoint: [""]
