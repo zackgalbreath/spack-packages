@@ -2,7 +2,9 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
+import os
 import re
+import subprocess
 
 from spack_repo.builtin.build_systems.bundle import BundlePackage
 
@@ -50,7 +52,7 @@ class LeakCheck(BundlePackage):
             r"SSH_AUTH_SOCK",
             r"SSH_AGENT_PID",
             r"GPG_AGENT_INFO",
-            r"KRB5CCNAME"
+            r"KRB5CCNAME",
         )
         leaked = []
         for secret in env_secrets:
