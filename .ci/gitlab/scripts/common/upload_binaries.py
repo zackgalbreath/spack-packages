@@ -56,9 +56,9 @@ def parse_oidc_credentials(credentials: str) -> Dict[str, str]:
 class OIDCSetupScript:
     def __init__(self):
         self.project = "spack/spack-infrastructure"
-        self.commit = "9c59923edd78916001da86b350fb7f6bc4a607f1"
+        self.commit = "8a5b107a7ef2a89c0fe023910c151e1ba62201d8"
         self.path = "scripts/gitlab_runner_pre_build/pre_build.py"
-        self.sha256 = "30171ad6c4385cb41c18fdac479c0ed3623ea687cc59a813754ec3b29199e6fd"
+        self.sha256 = "918f6c0a41f92a758c1939d06cceb6164b88956ce80da43a04730ea8df00b685"
         self.url = f"https://raw.githubusercontent.com/{self.project}/{self.commit}/{self.path}"
 
         self.script: Optional[str] = None
